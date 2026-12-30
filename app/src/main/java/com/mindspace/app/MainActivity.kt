@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -21,6 +22,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -40,9 +42,10 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val Ink = Color(0xFF171A2B)
-private val Violet = Color(0xFF727CF5)
-private val Paper = Color(0xFFF5F6FC)
+private val Ink = Color(0xFF000000)
+private val Violet = Color(0xFF000000)
+private val Paper = Color(0xFFFFFFFF)
+private val SoftGray = Color(0xFFF1F1F1)
 
 @Composable
 fun MindspaceApp(sharedText: String) {
@@ -72,14 +75,20 @@ fun MindspaceApp(sharedText: String) {
         draft = ""; title = ""
     }
 
-    MaterialTheme(colorScheme = lightColorScheme(primary = Violet, background = Paper, surface = Color.White)) {
+    MaterialTheme(colorScheme = lightColorScheme(
+        primary = Color.Black, onPrimary = Color.White,
+        secondary = Color.Black, onSecondary = Color.White,
+        background = Color.White, onBackground = Color.Black,
+        surface = Color.White, onSurface = Color.Black,
+        surfaceVariant = Color(0xFFF1F1F1), onSurfaceVariant = Color.Black
+    )) {
         Scaffold(
             containerColor = Paper,
             bottomBar = {
                 NavigationBar(containerColor = Color.White) {
-                    listOf("Home", "Inbox", "Think", "Settings").forEach { item ->
+                    listOf("Home", "Inbox", "Map", "Think", "Settings").forEach { item ->
                         NavigationBarItem(selected = tab == item, onClick = { tab = item },
-                            icon = { Icon(when(item) { "Inbox" -> Icons.Default.VideoLibrary; "Think" -> Icons.Default.AutoAwesome; "Settings" -> Icons.Default.Settings; else -> Icons.Default.Lightbulb }, null) },
+                            icon = { Icon(when(item) { "Inbox" -> Icons.Default.VideoLibrary; "Think" -> Icons.Default.AutoAwesome; "Map" -> Icons.Default.Search; "Settings" -> Icons.Default.Settings; else -> Icons.Default.Lightbulb }, null) },
                             label = { Text(item) })
                     }
                 }
@@ -110,6 +119,9 @@ fun MindspaceApp(sharedText: String) {
                         Text("Links and thoughts you want to revisit.")
                         Spacer(Modifier.height(12.dp))
                         EntryList(entries, onDelete = { entries = entries.filterNot { e -> e.id == it }; save() })
+                    }
+                    "Map" -> {
+                        MindMap(entries)
                     }
                     "Think" -> {
                         Text("Think it through", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
@@ -143,13 +155,74 @@ fun MindspaceApp(sharedText: String) {
     }
 }
 
+
+@Composable
+private fun MindMap(entries: List<Entry>) {
+    val nodes = entries.take(6)
+    Column(Modifier.fillMaxSize()) {
+        Text("Your mind map", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Text("Your saved notes and links appear as connected ideas.", color = Color.DarkGray)
+        Spacer(Modifier.height(12.dp))
+        if (nodes.isEmpty()) {
+            Card(colors = CardDefaults.cardColors(containerColor = SoftGray), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(18.dp)) {
+                    Text("Your map starts with a thought.", fontWeight = FontWeight.Bold)
+                    Text("Save a note or YouTube link from Home. It will appear here.")
+                }
+            }
+        } else {
+            BoxWithConstraints(Modifier.fillMaxWidth().height(340.dp)) {
+                val w = constraints.maxWidth.toFloat()
+                val h = constraints.maxHeight.toFloat()
+                val center = Offset(w / 2f, h / 2f)
+                val positions = nodes.indices.map { i ->
+                    val angle = (2.0 * Math.PI * i / nodes.size) - Math.PI / 2.0
+                    Offset(
+                        (w / 2f + (w * 0.34f) * kotlin.math.cos(angle)).toFloat(),
+                        (h / 2f + (h * 0.34f) * kotlin.math.sin(angle)).toFloat()
+                    )
+                }
+                Canvas(Modifier.fillMaxSize()) {
+                    positions.forEach { p ->
+                        drawLine(Color.DarkGray, center, p, strokeWidth = 2.dp.toPx())
+                        drawCircle(Color.Black, radius = 4.dp.toPx(), center = p)
+                    }
+                    drawCircle(Color.Black, radius = 7.dp.toPx(), center = center)
+                }
+                Card(
+                    modifier = Modifier.offset(x = (maxWidth / 2) - 62.dp, y = (maxHeight / 2) - 24.dp).width(124.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.Black),
+                    shape = RoundedCornerShape(18.dp)
+                ) {
+                    Text("MINDSPACE", Modifier.padding(12.dp), color = Color.White, fontWeight = FontWeight.Bold)
+                }
+                nodes.forEachIndexed { i, entry ->
+                    val p = positions[i]
+                    val x = (p.x / w * maxWidth.value).dp - 58.dp
+                    val y = (p.y / h * maxHeight.value).dp - 25.dp
+                    Card(
+                        modifier = Modifier.offset(x = x.coerceIn(0.dp, maxWidth - 116.dp), y = y.coerceIn(0.dp, maxHeight - 54.dp)).width(116.dp),
+                        colors = CardDefaults.cardColors(containerColor = SoftGray),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Column(Modifier.padding(8.dp)) {
+                            Text(entry.kind, style = MaterialTheme.typography.labelSmall, color = Color.DarkGray)
+                            Text(entry.title, maxLines = 2, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun PromptCard() {
     val prompts = listOf("What idea deserves ten more minutes of your attention?", "Which two things you learned recently might connect?", "What would you explore if failure were useful data?")
     val day = remember { java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR) }
-    Card(colors = CardDefaults.cardColors(containerColor = Ink), shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
+    Card(colors = CardDefaults.cardColors(containerColor = Color.Black), shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(18.dp)) {
-            Text("TODAY'S THINKING PROMPT", color = Color(0xFFB9C0FF), style = MaterialTheme.typography.labelSmall)
+            Text("TODAY'S THINKING PROMPT", color = Color.LightGray, style = MaterialTheme.typography.labelSmall)
             Spacer(Modifier.height(8.dp))
             Text(prompts[day % prompts.size], color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         }

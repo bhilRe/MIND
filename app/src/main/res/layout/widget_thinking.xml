@@ -3,12 +3,12 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="14dp"
-    android:background="#171A2B">
+    android:background="#000000">
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="MINDSPACE · TODAY'S PROMPT"
-        android:textColor="#A9B5FF"
+        android:textColor="#BDBDBD"
         android:textSize="11sp" />
     <TextView
         android:id="@+id/widget_prompt"
