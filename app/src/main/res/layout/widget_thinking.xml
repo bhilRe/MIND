@@ -1,0 +1,21 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="14dp"
+    android:background="#171A2B">
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="MINDSPACE · TODAY'S PROMPT"
+        android:textColor="#A9B5FF"
+        android:textSize="11sp" />
+    <TextView
+        android:id="@+id/widget_prompt"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="What idea deserves ten more minutes of your attention?"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp" />
+</LinearLayout>
