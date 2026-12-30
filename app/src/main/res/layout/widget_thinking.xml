@@ -1,21 +1,47 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="14dp"
-    android:background="#000000">
+    android:padding="10dp"
+    android:background="#080808">
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="MINDSPACE · TODAY'S PROMPT"
-        android:textColor="#BDBDBD"
+        android:text="MIND  /  KNOWLEDGE UNIVERSE"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:letterSpacing="0.08"
         android:textSize="11sp" />
-    <TextView
-        android:id="@+id/widget_prompt"
+    <ImageView
+        android:id="@+id/widget_map"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="5dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Miniature MIND knowledge map" />
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="What idea deserves ten more minutes of your attention?"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+    <TextView
+        android:id="@+id/widget_count"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="Knowledge map · tap to explore"
+        android:textColor="#AAAAAA"
+        android:textSize="10sp"
+        android:layout_weight="1" />
+    <TextView
+        android:id="@+id/widget_capture"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="＋ CAPTURE"
         android:textColor="#FFFFFF"
-        android:textSize="14sp" />
+        android:textStyle="bold"
+        android:textSize="10sp"
+        android:padding="5dp" />
+    </LinearLayout>
 </LinearLayout>
