@@ -1,27 +1,40 @@
-name: Build Android APK
+
+name: Build MIND 1.0 APK
+
 on:
   push:
-    branches: [ "main" ]
+    branches: ["mind-1.0-integration"]
+    paths:
+      - "MIND_1_0/**"
+      - ".github/workflows/android.yml"
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
-      - name: Build debug APK
-        run: gradle assembleDebug
+          gradle-version: '8.11.1'
+
+      - name: Build MIND 1.0 debug APK
+        working-directory: MIND_1_0
+        run: gradle --no-daemon :app:assembleDebug
+
       - uses: actions/upload-artifact@v4
         with:
-          name: mind-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: MIND-1.0-debug-apk
+          path: MIND_1_0/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
